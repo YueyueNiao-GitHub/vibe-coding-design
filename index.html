@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>设计师 Vibe Coding 起步包</title>
+<meta name="description" content="设计师 Vibe Coding 起步包 — 从一个小问题开始，用 MyFlicker 和 Agent 把想法推进成作品。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: Inter, 'Helvetica Neue', 'Noto Sans SC', sans-serif; background: #fafaf8; color: #0a0a0a; -webkit-font-smoothing: antialiased; }
+a { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ── 工具类 ── */
+.mono { font-family: 'JetBrains Mono', monospace; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.gap-px-grid { gap: 1px; }
+.blue { color: #002FA7; }
+
+/* ── FadeIn 动画 ── */
+.fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fade-in.visible { opacity: 1; transform: none; }
+
+/* ── Section 标签 ── */
+.slabel { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.slabel-bar { width: 2px; height: 12px; background: #002FA7; flex-shrink: 0; }
+.slabel-text { font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.12em; color: #737373; }
+.slabel-text--white { color: rgba(255,255,255,0.4); }
+
+/* ── 大标题 ── */
+.h-display { font-weight: 200; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 0.95; letter-spacing: -0.02em; color: #0a0a0a; margin-bottom: 1.5rem; }
+.h-display--white { color: #ffffff; }
+.h-section { font-weight: 200; font-size: clamp(2rem, 5vw, 4rem); line-height: 0.95; letter-spacing: -0.02em; color: #0a0a0a; }
+
+/* ── Badge ── */
+.badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px; font-family: Inter, sans-serif; letter-spacing: 0.04em; }
+.badge--blue { background: #002FA7; color: #fff; }
+.badge--dark { background: #0a0a0a; color: #fff; }
+.badge--indigo { background: #5c6bc0; color: #fff; }
+.badge--green { background: #2e7d32; color: #fff; }
+.badge--white-ghost { background: rgba(255,255,255,0.15); color: #fff; }
+
+/* ── 网格 ── */
+.grid-1 { display: grid; grid-template-columns: 1fr; gap: 1px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; }
+.grid-4 > *, .grid-3 > *, .grid-2 > * { min-width: 0; overflow: hidden; }
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── 通用卡片 ── */
+.card-white { background: #ffffff; }
+.card-faint { background: #fafaf8; }
+.card-blue { background: #002FA7; }
+.card-gray { background: #f0f0ee; }
+.card-subtle { background: rgba(255,255,255,0.05); }
+
+/* ── Section 分隔 ── */
+.section-border-top { border-top: 3px solid #002FA7; }
+.section-border-thin { border-top: 1px solid #e4e4e2; }
+
+/* ── 按钮 ── */
+.btn-outline-white { display: inline-flex; align-items: center; padding: 8px 16px; font-size: 12px; font-weight: 500; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.75); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.btn-outline-white:hover { background: #ffffff; color: #002FA7; border-color: #ffffff; }
+.btn-solid-blue { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; font-size: 12px; font-weight: 500; background: #002FA7; color: #ffffff; cursor: pointer; transition: background 0.15s; }
+.btn-solid-blue:hover { background: #0038c4; }
+
+/* ── Copy 按钮 ── */
+.copy-btn { width: 100%; padding: 8px 12px; font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.15); cursor: pointer; font-family: Inter, sans-serif; transition: background 0.15s, color 0.15s; }
+.copy-btn:hover, .copy-btn.copied { background: rgba(255,255,255,0.2); color: #ffffff; }
+
+/* ════════════════════════════════════════════
+   HEADER
+════════════════════════════════════════════ */
+#site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  background: #002FA7;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  transition: background 0.2s, backdrop-filter 0.2s;
+}
+#site-header.scrolled { background: rgba(0,47,167,0.98); backdrop-filter: blur(10px); }
+.header-inner { height: 48px; display: flex; align-items: center; justify-content: space-between; }
+.header-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.header-logo-mark { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; letter-spacing: -0.02em; background: #ffffff; color: #002FA7; font-family: Inter, sans-serif; flex-shrink: 0; }
+.header-logo-name { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.7); letter-spacing: 0.06em; }
+@media (max-width: 640px) { .header-logo-name { display: none; } }
+
+.header-nav { display: flex; align-items: center; }
+@media (max-width: 768px) { .header-nav { display: none; } }
+.nav-link { padding: 0 12px; height: 48px; display: flex; align-items: center; font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.6); letter-spacing: 0.04em; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; cursor: pointer; }
+.nav-link.active, .nav-link:hover { color: #ffffff; border-bottom-color: #ffffff; }
+
+.header-cta { display: flex; align-items: center; padding: 6px 12px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.15); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); letter-spacing: 0.04em; transition: background 0.15s; cursor: pointer; }
+.header-cta:hover { background: rgba(255,255,255,0.25); }
+@media (max-width: 768px) { .header-cta { display: none; } }
+
+.mobile-toggle { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 32px; height: 32px; cursor: pointer; }
+@media (max-width: 768px) { .mobile-toggle { display: flex; } }
+.mobile-toggle span { width: 20px; height: 2px; background: #ffffff; transition: transform 0.2s, opacity 0.2s; }
+
+.mobile-menu { display: none; border-top: 1px solid rgba(255,255,255,0.1); background: #002FA7; }
+.mobile-menu.open { display: block; }
+.mobile-menu a { display: block; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+/* ════════════════════════════════════════════
+   HERO
+════════════════════════════════════════════ */
+#hero {
+  position: relative; overflow: hidden; padding-top: 48px;
+  background: #002FA7;
+}
+.hero-dots {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.hero-inner { padding: 40px 0 0; }
+.hero-tag { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.hero-tag-bar { width: 2px; height: 14px; background: rgba(255,255,255,0.5); }
+.hero-tag-text { font-size: 11px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: rgba(255,255,255,0.45); }
+.hero-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: end; padding-bottom: 0; }
+@media (min-width: 1024px) { .hero-grid { grid-template-columns: 1fr 1fr; } }
+.hero-title { font-weight: 200; font-size: clamp(3rem, 8vw, 7rem); line-height: 0.92; letter-spacing: -0.03em; color: #ffffff; }
+.hero-title-dim { color: rgba(255,255,255,0.3); }
+.hero-right { display: flex; flex-direction: column; gap: 20px; padding-bottom: 8px; }
+.hero-desc { font-weight: 300; font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.65); }
+.hero-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+.hero-stat-val { font-weight: 500; font-size: 17px; color: #ffffff; letter-spacing: -0.02em; }
+.hero-stat-label { font-size: 11px; color: rgba(255,255,255,0.4); }
+.hero-anchors { margin-top: 32px; display: grid; grid-template-columns: 1fr; gap: 1px; background: rgba(255,255,255,0.15); }
+@media (min-width: 640px) { .hero-anchors { grid-template-columns: repeat(3, 1fr); } }
+.hero-anchor { display: flex; align-items: center; gap: 16px; padding: 24px 20px; background: rgba(255,255,255,0.05); transition: background 0.15s; cursor: pointer; }
+.hero-anchor:hover { background: rgba(255,255,255,0.12); }
+.hero-anchor-num { font-size: 11px; width: 24px; flex-shrink: 0; color: rgba(255,255,255,0.3); font-family: 'JetBrains Mono', monospace; }
+.hero-anchor-label { font-size: 13px; font-weight: 600; color: #ffffff; }
+.hero-anchor-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.hero-anchor-arrow { font-size: 11px; color: rgba(255,255,255,0.3); margin-left: auto; transition: transform 0.15s; }
+.hero-anchor:hover .hero-anchor-arrow { transform: translateX(2px); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ HEADER ════════════════ -->
+<header id="site-header">
+  <div class="container header-inner">
+    <div class="header-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span class="header-logo-mark">VC</span>
+      <span class="header-logo-name">Vibe Coding 起步包</span>
+    </div>
+    <nav class="header-nav" id="desktop-nav">
+      <a class="nav-link" href="#myflicker" onclick="smoothTo(event,'myflicker')">MyFlicker</a>
+      <a class="nav-link" href="#concepts" onclick="smoothTo(event,'concepts')">AI 基础</a>
+      <a class="nav-link" href="#skills" onclick="smoothTo(event,'skills')">Skills</a>
+      <a class="nav-link" href="#inspiration" onclick="smoothTo(event,'inspiration')">灵感库</a>
+      <a class="nav-link" href="#practice" onclick="smoothTo(event,'practice')">练习</a>
+      <a class="nav-link" href="#resources" onclick="smoothTo(event,'resources')">延伸资料</a>
+    </nav>
+    <a class="header-cta" href="#myflicker" onclick="smoothTo(event,'myflicker')">开始使用 →</a>
+    <div class="mobile-toggle" id="mobile-toggle" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#myflicker" onclick="smoothTo(event,'myflicker')">MyFlicker</a>
+    <a href="#concepts" onclick="smoothTo(event,'concepts')">AI 基础</a>
+    <a href="#skills" onclick="smoothTo(event,'skills')">Skills</a>
+    <a href="#inspiration" onclick="smoothTo(event,'inspiration')">灵感库</a>
+    <a href="#practice" onclick="smoothTo(event,'practice')">练习</a>
+    <a href="#resources" onclick="smoothTo(event,'resources')">延伸资料</a>
+  </div>
+</header>
+
+<!-- ════════════════ HERO ════════════════ -->
+<section id="hero">
+  <div class="hero-dots"></div>
+  <div class="container hero-inner">
+    <div class="hero-tag">
+      <div class="hero-tag-bar"></div>
+      <span class="hero-tag-text">DESIGN CHANNEL · VIBE CODING · 课后起步包</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1 class="hero-title">设计师的<br>Vibe Coding<br><span class="hero-title-dim">起步包</span></h1>
+      </div>
+      <div class="hero-right">
+        <p class="hero-desc">不用先学代码，不用一上来做复杂产品。<br>从 MyFlicker 开始，找一个真实小问题，先跑一版。</p>
+        <div class="hero-stats">
+          <div><div class="hero-stat-val">7 min</div><div class="hero-stat-label">从零到第一个作品</div></div>
+          <div><div class="hero-stat-val">8 Skills</div><div class="hero-stat-label">精选设计场景 Skill</div></div>
+          <div><div class="hero-stat-val">0 门槛</div><div class="hero-stat-label">无需代码基础</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-anchors">
+      <div class="hero-anchor" onclick="smoothTo(null,'myflicker')">
+        <span class="hero-anchor-num">01</span>
+        <div><div class="hero-anchor-label">了解 MyFlicker</div><div class="hero-anchor-sub">产品介绍 · 配图 · 上手路径</div></div>
+        <span class="hero-anchor-arrow">→</span>
+      </div>
+      <div class="hero-anchor" onclick="smoothTo(null,'skills')">
+        <span class="hero-anchor-num">02</span>
+        <div><div class="hero-anchor-label">精选 Skills</div><div class="hero-anchor-sub">社区最成熟的 8 个设计 Skill</div></div>
+        <span class="hero-anchor-arrow">→</span>
+      </div>
+      <div class="hero-anchor" onclick="smoothTo(null,'inspiration')">
+        <span class="hero-anchor-num">03</span>
+        <div><div class="hero-anchor-label">灵感 &amp; Prompt</div><div class="hero-anchor-sub">案例场景 · 可复制模版</div></div>
+        <span class="hero-anchor-arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ MYFLICKER ════════════════ -->
+<section id="myflicker" style="background:#fafaf8">
+
+  <!-- BLOCK 1 产品定义 -->
+  <div style="background:#ffffff;border-top:4px solid #002FA7">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">01 — MyFlicker — 产品定义</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d4d4d2;border:1px solid #d4d4d2" class="def-grid">
+          <!-- 左：标题 + 文案 -->
+          <div style="background:#ffffff;padding:32px 28px;display:flex;flex-direction:column;gap:16px">
+            <h2 class="h-display" style="font-size:clamp(2rem,4vw,3.5rem)">AI 工作伙伴，<br>今天起陪你<br>一起上班</h2>
+            <p style="font-size:13px;line-height:1.75;color:#444">MyFlicker 是快手内部面向全员的 AI 工作伙伴。它不只是代码助手，也不只是聊天机器人——它是一个可以帮你规划任务、执行多步骤工作流、随时迭代的工作伙伴。</p>
+            <p style="font-size:13px;line-height:1.75;color:#737373">对设计师而言，最大的价值是：<strong style="color:#002FA7">把你描述清楚的想法，直接变成可运行的东西。</strong>不需要先学 Python，不需要先懂 React。</p>
+          </div>
+          <!-- 右：对比卡 -->
+          <div style="display:flex;flex-direction:column;gap:1px;background:#d4d4d2">
+            <div style="background:#f5f5f3;padding:24px 28px;flex:1">
+              <p style="font-size:10px;font-weight:600;letter-spacing:0.08em;color:#737373;margin-bottom:16px;font-family:'JetBrains Mono',monospace">KWAIPILOT — 以前</p>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:3px;height:12px;background:#d4d4d2;flex-shrink:0"></span><span style="font-size:13px;color:#737373">代码补全</span></div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:3px;height:12px;background:#d4d4d2;flex-shrink:0"></span><span style="font-size:13px;color:#737373">问答助手</span></div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:3px;height:12px;background:#d4d4d2;flex-shrink:0"></span><span style="font-size:13px;color:#737373">工程师专用</span></div>
+              </div>
+            </div>
+            <div style="background:#002FA7;padding:24px 28px;flex:1">
+              <p style="font-size:10px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.5);margin-bottom:16px;font-family:'JetBrains Mono',monospace">MYFLICKER — 现在</p>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:3px;height:12px;background:rgba(255,255,255,0.6);flex-shrink:0"></span><span style="font-size:13px;color:#fff;font-weight:500">全场景执行</span></div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:3px;height:12px;background:rgba(255,255,255,0.6);flex-shrink:0"></span><span style="font-size:13px;color:#fff;font-weight:500">对话式协作</span></div>
+                <div style="display:flex;align-items:center;gap:10px"><span style="width:3px;height:12px;background:rgba(255,255,255,0.6);flex-shrink:0"></span><span style="font-size:13px;color:#fff;font-weight:500">全员可用</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<style>
+@media (max-width: 768px) { .def-grid { grid-template-columns: 1fr !important; } }
+</style>
+
+  <!-- BLOCK 2 两种使用方式 -->
+  <div style="background:#ffffff;border-top:3px solid #002FA7">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">02 — 两种使用方式</span></div>
+        <div class="grid-2" style="background:#e4e4e2">
+          <div style="background:#fafaf8;display:flex;flex-direction:column">
+            <div style="background:#f0f0ee;border-bottom:1px solid #e4e4e2">
+              <img src="myflicker/图片-7636823e.webp" alt="Web 端" style="width:100%;max-height:280px;object-fit:contain;display:block">
+            </div>
+            <div style="padding:24px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <span class="badge badge--blue">Web 端</span>
+                <span style="font-size:11px;color:#737373">推荐设计师从这里开始</span>
+              </div>
+              <p style="font-size:11px;color:#002FA7;font-family:'JetBrains Mono',monospace;margin-bottom:8px">myflicker.corp.kuaishou.com</p>
+              <p style="font-size:14px;line-height:1.7;color:#444;margin-bottom:16px">无需安装，打开浏览器即用。支持文件上传、多轮对话、Skills 市场。适合快速验证想法、处理数据、生成代码片段。</p>
+              <a href="https://myflicker.corp.kuaishou.com" target="_blank" rel="noopener" style="font-size:12px;font-weight:500;color:#002FA7;border-bottom:1px solid #002FA7;padding-bottom:1px">立即访问 ↗</a>
+            </div>
+          </div>
+          <div style="background:#fafaf8;display:flex;flex-direction:column">
+            <div style="background:#f0f0ee;border-bottom:1px solid #e4e4e2">
+              <img src="myflicker/图片-e82fe958.webp" alt="IDE" style="width:100%;max-height:280px;object-fit:contain;display:block">
+            </div>
+            <div style="padding:24px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <span class="badge badge--dark">IDE 客户端</span>
+                <span style="font-size:11px;color:#737373">适合需要运行代码的场景</span>
+              </div>
+              <p style="font-size:11px;color:#002FA7;font-family:'JetBrains Mono',monospace;margin-bottom:8px">CodeFlicker IDE</p>
+              <p style="font-size:14px;line-height:1.7;color:#444;margin-bottom:16px">深度集成开发环境，可以直接运行代码、预览页面、调试报错。适合完整项目开发，比 Web 端更强大，学习曲线稍高。</p>
+              <a href="https://myflicker.corp.kuaishou.com" target="_blank" rel="noopener" style="font-size:12px;font-weight:500;color:#002FA7;border-bottom:1px solid #002FA7;padding-bottom:1px">立即访问 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 3 核心能力 -->
+  <div style="background:#f0f0ee;border-top:1px solid #e4e4e2">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">03 — 四大核心能力</span></div>
+      </div>
+      <div class="grid-2" style="background:#d4d4d2;border:1px solid #d4d4d2">
+        <div class="fade-in" style="background:#ffffff;padding:20px">
+          <span class="badge badge--blue" style="margin-bottom:12px;display:inline-block">全能</span>
+          <h3 style="font-size:15px;font-weight:500;color:#0a0a0a;margin-bottom:8px">全场景工程能力</h3>
+          <p style="font-size:13px;line-height:1.7;color:#555">代码生成、调试、重构、测试，前后端全栈覆盖，不只是"帮你写几行代码"的副驾。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px">
+          <span class="badge badge--blue" style="margin-bottom:12px;display:inline-block">可靠</span>
+          <h3 style="font-size:15px;font-weight:500;color:#0a0a0a;margin-bottom:8px">稳定可信赖的输出</h3>
+          <p style="font-size:13px;line-height:1.7;color:#555">有明确的推理过程，不瞎猜、不幻觉乱编。遇到不确定的事情会主动说"我不知道"。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px">
+          <span class="badge badge--blue" style="margin-bottom:12px;display:inline-block">进化</span>
+          <h3 style="font-size:15px;font-weight:500;color:#0a0a0a;margin-bottom:8px">技能市场持续扩展</h3>
+          <p style="font-size:13px;line-height:1.7;color:#555">内置 100+ Skills，覆盖设计、研发、运营各场景。社区贡献，每周更新，用完即走。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px">
+          <span class="badge badge--blue" style="margin-bottom:12px;display:inline-block">安全</span>
+          <h3 style="font-size:15px;font-weight:500;color:#0a0a0a;margin-bottom:8px">企业级数据安全</h3>
+          <p style="font-size:13px;line-height:1.7;color:#555">代码和数据不出快手内网，完全私有化部署，合规可审计，大公司的安全标准。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 4 Skills 市场 -->
+  <div style="background:#002FA7;border-top:1px solid #001d6e">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar" style="background:rgba(255,255,255,0.5)"></div><span class="slabel-text slabel-text--white">04 — MySkill 技能市场</span></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:1px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.15)">
+          <div style="background:#f0f0ee">
+            <img src="myflicker/图片-7f4bd733.webp" alt="MySkill 市场截图" style="width:100%;object-fit:contain;display:block">
+          </div>
+          <div style="padding:24px;background:rgba(255,255,255,0.06)">
+            <h3 style="font-size:18px;font-weight:300;color:#ffffff;margin-bottom:12px">Skill 是什么？</h3>
+            <p style="font-size:13px;line-height:1.7;color:rgba(255,255,255,0.7);margin-bottom:20px">Skill 是封装好的工作流程，安装后直接调用。不需要每次都写重复的 Prompt，一行命令搞定一个专业任务。</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:4px;border-radius:50%;background:#fff"></span><span style="font-size:12px;color:rgba(255,255,255,0.7)">100+ 社区 Skill</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:4px;border-radius:50%;background:#fff"></span><span style="font-size:12px;color:rgba(255,255,255,0.7)">一行命令安装</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:4px;border-radius:50%;background:#fff"></span><span style="font-size:12px;color:rgba(255,255,255,0.7)">可自定义/分享</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:4px;height:4px;border-radius:50%;background:#fff"></span><span style="font-size:12px;color:rgba(255,255,255,0.7)">设计、研发、运营全覆盖</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 5 演进时间线 -->
+  <div style="background:#ffffff;border-top:1px solid #e4e4e2">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">05 — 从 Kwaipilot 到 MyFlicker — 演进路线</span></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:32px" class="timeline-grid">
+          <div>
+            <div style="border:1px solid #e4e4e2">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:8px 16px;background:#f0f0ee;border-bottom:1px solid #e4e4e2">
+                <span style="font-size:11px;font-weight:500;color:#737373;font-family:'JetBrains Mono',monospace">时间</span>
+                <span style="font-size:11px;font-weight:500;color:#737373;font-family:'JetBrains Mono',monospace">阶段</span>
+                <span style="font-size:11px;font-weight:500;color:#737373;font-family:'JetBrains Mono',monospace">产品名</span>
+                <span style="font-size:11px;font-weight:500;color:#737373;font-family:'JetBrains Mono',monospace">核心能力</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:12px 16px;background:#fafaf8;border-bottom:1px solid #e4e4e2">
+                <span style="font-size:11px;color:#737373;font-family:'JetBrains Mono',monospace">2024</span>
+                <span style="font-size:11px;color:#0a0a0a">Code Copilot</span>
+                <span style="font-size:11px;color:#737373">Kwaipilot</span>
+                <span style="font-size:11px;color:#555">代码补全 + 问答助手</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:12px 16px;background:#ffffff;border-bottom:1px solid #e4e4e2">
+                <span style="font-size:11px;color:#737373;font-family:'JetBrains Mono',monospace">2025 Q1</span>
+                <span style="font-size:11px;color:#0a0a0a">Code Agent</span>
+                <span style="font-size:11px;color:#737373">Kwaipilot</span>
+                <span style="font-size:11px;color:#555">多步骤自动化任务执行</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:12px 16px;background:#fafaf8;border-bottom:1px solid #e4e4e2">
+                <span style="font-size:11px;color:#737373;font-family:'JetBrains Mono',monospace">2026 Q1</span>
+                <span style="font-size:11px;color:#0a0a0a">AI 工程师</span>
+                <span style="font-size:11px;color:#737373">CodeFlicker</span>
+                <span style="font-size:11px;color:#555">自主规划 + 执行完整工程任务</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:12px 16px;background:#002FA7">
+                <span style="font-size:11px;color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace">2026 Q2</span>
+                <span style="font-size:11px;color:#fff;font-weight:600">AI 工作伙伴</span>
+                <span style="font-size:11px;color:rgba(255,255,255,0.85)">MyFlicker</span>
+                <span style="font-size:11px;color:rgba(255,255,255,0.7)">不限场景，陪伴式协作</span>
+              </div>
+            </div>
+            <p style="margin-top:12px;font-size:11px;color:#737373">★ 当前版本 MyFlicker Q2 2026 是"AI 工作伙伴"阶段</p>
+          </div>
+          <div style="background:#f0f0ee;border:1px solid #e4e4e2">
+            <img src="myflicker/图片-579bd5f1.webp" alt="MyFlicker 2026 成长路线图" style="width:100%;object-fit:contain;display:block">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 6 多 Agent -->
+  <div style="background:#f0f0ee;border-top:1px solid #e4e4e2">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">06 — 多 Agent 协作</span></div>
+        <div class="grid-2" style="background:#d4d4d2;border:1px solid #d4d4d2">
+          <div style="background:#ffffff;padding:24px">
+            <h3 style="font-size:18px;font-weight:300;color:#0a0a0a;margin-bottom:12px">多个 Agent 同时并行工作</h3>
+            <p style="font-size:13px;line-height:1.7;color:#555;margin-bottom:16px">MyFlicker 支持同时开启多个 Agent 分别执行不同子任务，就像你有了多个专注不同方向的助手。设计 Agent 负责生成视觉方案，研究 Agent 同步做竞品分析，互不干扰。</p>
+            <div class="grid-2" style="background:#e4e4e2">
+              <div style="background:#fafaf8;padding:16px"><p style="font-size:12px;font-weight:600;color:#0a0a0a;margin-bottom:4px">并行执行</p><p style="font-size:11px;color:#737373">多任务同时推进，不排队等待</p></div>
+              <div style="background:#fafaf8;padding:16px"><p style="font-size:12px;font-weight:600;color:#0a0a0a;margin-bottom:4px">专注分工</p><p style="font-size:11px;color:#737373">每个 Agent 聚焦一个专业方向</p></div>
+              <div style="background:#fafaf8;padding:16px"><p style="font-size:12px;font-weight:600;color:#0a0a0a;margin-bottom:4px">结果汇总</p><p style="font-size:11px;color:#737373">最终汇总输出，你只需要审核</p></div>
+              <div style="background:#fafaf8;padding:16px"><p style="font-size:12px;font-weight:600;color:#0a0a0a;margin-bottom:4px">上下文共享</p><p style="font-size:11px;color:#737373">Agent 之间信息互通，协作一致</p></div>
+            </div>
+          </div>
+          <div style="background:#f0f0ee">
+            <img src="myflicker/图片-2e8e7b91.webp" alt="多 Agent 协作示意图" style="width:100%;object-fit:contain;display:block">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 7 快速上手 -->
+  <div style="background:#002FA7;border-top:1px solid #001d6e">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar" style="background:rgba(255,255,255,0.5)"></div><span class="slabel-text slabel-text--white">07 — 快速上手</span></div>
+        <div class="grid-3" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.15)">
+          <div style="padding:24px;background:rgba(255,255,255,0.12)">
+            <span style="font-size:32px;font-weight:200;color:rgba(255,255,255,0.25);display:block;margin-bottom:12px;line-height:1">01</span>
+            <h3 style="font-size:13px;font-weight:600;color:#fff;margin-bottom:8px">登录 MyFlicker</h3>
+            <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">访问内网地址 myflicker.corp.kuaishou.com，用快手 SSO 一键登录，Web 端无需安装任何东西。</p>
+          </div>
+          <div style="padding:24px;background:rgba(255,255,255,0.04)">
+            <span style="font-size:32px;font-weight:200;color:rgba(255,255,255,0.25);display:block;margin-bottom:12px;line-height:1">02</span>
+            <h3 style="font-size:13px;font-weight:600;color:#fff;margin-bottom:8px">说清你想做什么</h3>
+            <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">不用技术术语，像和同事说话一样描述需求。"帮我做一个可以筛选的 Excel 数据表""给这段文案生成三个版本"都可以。</p>
+          </div>
+          <div style="padding:24px;background:rgba(255,255,255,0.04)">
+            <span style="font-size:32px;font-weight:200;color:rgba(255,255,255,0.25);display:block;margin-bottom:12px;line-height:1">03</span>
+            <h3 style="font-size:13px;font-weight:600;color:#fff;margin-bottom:8px">截图反馈，继续迭代</h3>
+            <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">哪里不对，截图发过去告诉它。不满意就说"换个方向"，MyFlicker 会根据你的反馈重新来过。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 8 常见误解 -->
+  <div style="background:#ffffff;border-top:3px solid #002FA7">
+    <div class="container" style="padding-top:48px;padding-bottom:48px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">08 — 常见误解</span></div>
+        <div style="border:1px solid #e4e4e2">
+          <div style="display:grid;grid-template-columns:1fr 1fr;padding:8px 20px;background:#002FA7">
+            <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace">❌ 常见误解</span>
+            <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace">✅ 实际情况</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;padding:16px 20px;border-top:1px solid #e4e4e2;background:#fafaf8">
+            <p style="font-size:13px;color:#737373;text-decoration:line-through;padding-right:16px">我不会写代码，用不了</p>
+            <p style="font-size:13px;color:#0a0a0a">恰恰相反。Vibe Coding 就是为非工程师设计的——你描述需求，它写代码。</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;padding:16px 20px;border-top:1px solid #e4e4e2;background:#ffffff">
+            <p style="font-size:13px;color:#737373;text-decoration:line-through;padding-right:16px">输出质量不可控</p>
+            <p style="font-size:13px;color:#0a0a0a">MyFlicker 会主动拆解任务、询问边界，输出前会和你确认。每一步都透明。</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;padding:16px 20px;border-top:1px solid #e4e4e2;background:#fafaf8">
+            <p style="font-size:13px;color:#737373;text-decoration:line-through;padding-right:16px">第一次就要做出完整产品</p>
+            <p style="font-size:13px;color:#0a0a0a">错。先做最小一版，哪怕只有一个按钮能用，然后再迭代。范围越小越容易成功。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 9 文档外链 -->
+  <div style="background:#001d6e;border-top:1px solid rgba(255,255,255,0.1)">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <p style="font-size:11px;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;margin-bottom:16px">原始文档 · 快手内网</p>
+        <div class="grid-3" style="background:rgba(255,255,255,0.1)">
+          <a href="https://docs.corp.kuaishou.com/k/home/VLGD2wXdXZl0/fcABApJREAxvnbolIwvUkGZot" target="_blank" rel="noopener" class="doc-link" style="display:block;padding:20px;background:rgba(255,255,255,0.04);transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'">
+            <span style="font-size:11px;display:block;margin-bottom:4px;color:rgba(255,255,255,0.3);font-family:'JetBrains Mono',monospace">文档 01</span>
+            <p style="font-size:13px;font-weight:500;color:#fff;margin-bottom:4px">MyFlicker 基础功能教程</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.45)">登录 · 对话 · Skills · 定时任务</p>
+            <span style="font-size:11px;display:block;margin-top:12px;color:rgba(255,255,255,0.35);font-family:'JetBrains Mono',monospace">打开 ↗</span>
+          </a>
+          <a href="https://docs.corp.kuaishou.com/k/home/VSmOTFibevCA/fcAAfHM9fAO-ly2xXEoIm72Mb" target="_blank" rel="noopener" style="display:block;padding:20px;background:rgba(255,255,255,0.04);transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'">
+            <span style="font-size:11px;display:block;margin-bottom:4px;color:rgba(255,255,255,0.3);font-family:'JetBrains Mono',monospace">文档 02</span>
+            <p style="font-size:13px;font-weight:500;color:#fff;margin-bottom:4px">MyFlicker IDE 产品介绍</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.45)">AI IDE · 代码生成 · 下载安装</p>
+            <span style="font-size:11px;display:block;margin-top:12px;color:rgba(255,255,255,0.35);font-family:'JetBrains Mono',monospace">打开 ↗</span>
+          </a>
+          <a href="https://docs.corp.kuaishou.com/k/home/VcCgiGq5ulrc/fcADZJwjvpmEzb9lQneIoQPMg" target="_blank" rel="noopener" style="display:block;padding:20px;background:rgba(255,255,255,0.04);transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'">
+            <span style="font-size:11px;display:block;margin-bottom:4px;color:rgba(255,255,255,0.3);font-family:'JetBrains Mono',monospace">文档 03</span>
+            <p style="font-size:13px;font-weight:500;color:#fff;margin-bottom:4px">MyFlicker AI 工作伙伴</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.45)">产品故事 · 核心能力 · 路线图</p>
+            <span style="font-size:11px;display:block;margin-top:12px;color:rgba(255,255,255,0.35);font-family:'JetBrains Mono',monospace">打开 ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════ CONCEPTS ════════════════ -->
+<section id="concepts" style="background:#fafaf8;border-top:3px solid #002FA7">
+
+  <!-- AI 基础概念 -->
+  <div style="background:#fafaf8">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+          <div>
+            <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">AI 基础概念</span></div>
+            <h2 class="h-section">先搞懂这些词，<br><span class="blue">再谈怎么用</span></h2>
+          </div>
+          <p style="font-size:13px;color:#737373;max-width:280px;line-height:1.7">不需要懂技术，这 8 个概念用大白话说清楚，看完就能和 AI 从业者无障碍沟通。</p>
+        </div>
+      </div>
+      <div class="grid-4" style="background:#d4d4d2;border:1px solid #d4d4d2">
+        <!-- LLM -->
+        <div class="fade-in" style="background:#ffffff;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid #f0f0ee">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#002FA7;letter-spacing:-0.02em">LLM</span>
+              <span style="font-size:11px;color:#737373">大语言模型</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:#0a0a0a">AI 的大脑</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:#444">能理解和生成文字的 AI 核心引擎。你每次和 AI 对话，背后都是 LLM 在运转。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:#737373;font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">Claude（Anthropic）</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">GPT-4（OpenAI）</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">Gemini（Google）</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">Kimi（月之暗面）</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:#737373;border-top:1px solid #f0f0ee;padding-top:12px;margin-top:auto">不同 LLM 就像不同品牌的发动机，能力各有侧重，但原理一样。</p>
+          </div>
+        </div>
+        <!-- Chatbot -->
+        <div class="fade-in" style="background:#ffffff;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid #f0f0ee">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#002FA7;letter-spacing:-0.02em">Chatbot</span>
+              <span style="font-size:11px;color:#737373">AI 聊天助手</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:#0a0a0a">包了对话框的 LLM</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:#444">给 LLM 套了一个对话界面，你说一句，它回一句。每次对话相对独立，不会主动"帮你做事"。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:#737373;font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">ChatGPT 网页版</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">Kimi 网页版</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">Claude.ai</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:#737373;border-top:1px solid #f0f0ee;padding-top:12px;margin-top:auto">适合问问题、写文案、做翻译，但没有"自动执行任务"的能力。</p>
+          </div>
+        </div>
+        <!-- Agent (highlight) -->
+        <div class="fade-in" style="background:#002FA7;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.12)">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#fff;letter-spacing:-0.02em">Agent</span>
+              <span style="font-size:11px;color:rgba(255,255,255,0.5)">智能体</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.8)">会主动干活的 AI</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.75)">不只是回答你——它能把你的需求拆解成多个步骤，一步步执行，遇到问题自己修正，最终交付结果。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)">MyFlicker</span>
+                <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)">Claude Code</span>
+                <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)">Cursor</span>
+                <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)">Devin</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:rgba(255,255,255,0.55);border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;margin-top:auto">设计师用 Vibe Coding，用的就是 Agent。你说需求，它出成品。</p>
+          </div>
+        </div>
+        <!-- Workflow -->
+        <div class="fade-in" style="background:#ffffff;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid #f0f0ee">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#002FA7;letter-spacing:-0.02em">Workflow</span>
+              <span style="font-size:11px;color:#737373">工作流</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:#0a0a0a">多步骤任务的自动化流程</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:#444">Agent 执行任务的方式——把"上传文件 → 分析数据 → 生成图表 → 导出报告"这几步串起来，一次触发全部跑完。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:#737373;font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">数据清洗 + 可视化</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">竞品截图 + 分析报告</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:#737373;border-top:1px solid #f0f0ee;padding-top:12px;margin-top:auto">你不需要手写 Workflow，只要描述清楚你想要什么，Agent 会自己规划步骤。</p>
+          </div>
+        </div>
+        <!-- Prompt -->
+        <div class="fade-in" style="background:#ffffff;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid #f0f0ee">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#002FA7;letter-spacing:-0.02em">Prompt</span>
+              <span style="font-size:11px;color:#737373">提示词</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:#0a0a0a">你给 AI 的指令</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:#444">告诉 AI 做什么的文字输入。好的 Prompt = 说清楚背景 + 任务目标 + 输出格式。一次性使用，不可复用。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:#737373;font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">"帮我写三个版本的文案"</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">"整理这份访谈，提取关键洞察"</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:#737373;border-top:1px solid #f0f0ee;padding-top:12px;margin-top:auto">同样的需求，Prompt 越结构化，输出越稳定可控。</p>
+          </div>
+        </div>
+        <!-- Skill (highlight) -->
+        <div class="fade-in" style="background:#002FA7;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.12)">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#fff;letter-spacing:-0.02em">Skill</span>
+              <span style="font-size:11px;color:rgba(255,255,255,0.5)">技能包</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.8)">封装好的、可复用的工作流</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.75)">别人把 Prompt + 流程打包好了，你安装一下，一行命令就能直接用。不用每次重写 Prompt，也不用记流程。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)">安装设计规范检查 Skill</span>
+                <span style="font-size:10px;padding:2px 6px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7)">调用竞品分析 Skill</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:rgba(255,255,255,0.55);border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;margin-top:auto">可以用社区现成的 Skill，也可以把你自己的工作流打包成 Skill 分享给团队。</p>
+          </div>
+        </div>
+        <!-- Context -->
+        <div class="fade-in" style="background:#ffffff;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid #f0f0ee">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#002FA7;letter-spacing:-0.02em">Context</span>
+              <span style="font-size:11px;color:#737373">上下文窗口</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:#0a0a0a">AI 在一次对话里能记住的范围</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:#444">就像人的短期记忆——对话越长，前面的内容可能会被"忘记"。超出 Context 窗口，AI 输出质量会下降。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:#737373;font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">长文档分析时分段处理</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">复杂项目拆成多次对话</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:#737373;border-top:1px solid #f0f0ee;padding-top:12px;margin-top:auto">实操建议：单次任务范围不要太大，拆小了做更稳定。</p>
+          </div>
+        </div>
+        <!-- MCP -->
+        <div class="fade-in" style="background:#ffffff;display:flex;flex-direction:column">
+          <div style="padding:16px 16px 12px;border-bottom:1px solid #f0f0ee">
+            <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+              <span style="font-weight:700;font-size:17px;font-family:'JetBrains Mono',monospace;color:#002FA7;letter-spacing:-0.02em">MCP</span>
+              <span style="font-size:11px;color:#737373">模型上下文协议</span>
+            </div>
+            <p style="font-size:11px;font-weight:600;color:#0a0a0a">让 AI 连接外部工具的接口</p>
+          </div>
+          <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+            <p style="font-size:11px;line-height:1.7;color:#444">有了 MCP，AI 不只是在聊天框里打字——它可以直接操作你的本地文件、浏览器、数据库、设计工具。</p>
+            <div>
+              <p style="font-size:10px;font-weight:500;letter-spacing:0.1em;color:#737373;font-family:'JetBrains Mono',monospace;margin-bottom:6px">例子</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">读取本地文件夹</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">操作浏览器</span>
+                <span style="font-size:10px;padding:2px 6px;background:#f0f0ee;color:#555">连接 Figma</span>
+              </div>
+            </div>
+            <p style="font-size:11px;line-height:1.6;color:#737373;border-top:1px solid #f0f0ee;padding-top:12px;margin-top:auto">设计师的理解：MCP = AI 的"手"，有了手才能真正帮你干活。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设计师可以做的 Skill -->
+  <div style="background:#ffffff;border-top:1px solid #e4e4e2">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">设计师可以做的 Skill</span></div>
+        <h3 style="font-weight:200;font-size:clamp(1.6rem,4vw,3rem);line-height:1;letter-spacing:-0.02em;color:#0a0a0a;margin-bottom:24px">这些重复的工作，<br>都可以做成 Skill</h3>
+      </div>
+      <div class="grid-3" style="background:#d4d4d2;border:1px solid #d4d4d2">
+        <div class="fade-in" style="background:#ffffff;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600;color:#0a0a0a">竞品截图整理</span>
+            <span style="font-size:10px;padding:2px 8px;font-weight:500;background:#002FA7;color:#fff;font-family:'JetBrains Mono',monospace">省 2h/次</span>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:#555">上传一批截图，自动按功能分类、提取关键差异点，输出对比表格。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600;color:#0a0a0a">设计规范检查</span>
+            <span style="font-size:10px;padding:2px 8px;font-weight:500;background:#002FA7;color:#fff;font-family:'JetBrains Mono',monospace">省 1h/次</span>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:#555">提交设计稿，自动检查颜色值、字号、间距是否符合 Design System，标注不合规项。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600;color:#0a0a0a">用户反馈归类</span>
+            <span style="font-size:10px;padding:2px 8px;font-weight:500;background:#002FA7;color:#fff;font-family:'JetBrains Mono',monospace">省 3h/次</span>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:#555">把用户评论、访谈录音或工单记录整理成"问题分类 + 频率 + 优先级"报告。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600;color:#0a0a0a">组件 Spec 生成</span>
+            <span style="font-size:10px;padding:2px 8px;font-weight:500;background:#002FA7;color:#fff;font-family:'JetBrains Mono',monospace">省 1.5h/次</span>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:#555">上传组件截图，自动输出 Markdown 格式的尺寸、颜色、状态说明文档。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600;color:#0a0a0a">方案说明撰写</span>
+            <span style="font-size:10px;padding:2px 8px;font-weight:500;background:#002FA7;color:#fff;font-family:'JetBrains Mono',monospace">省 1h/次</span>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:#555">描述你的设计思路，自动输出包含"问题→洞察→方案→预期效果"的评审文档。</p>
+        </div>
+        <div class="fade-in" style="background:#ffffff;padding:20px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600;color:#0a0a0a">会议记录整理</span>
+            <span style="font-size:10px;padding:2px 8px;font-weight:500;background:#002FA7;color:#fff;font-family:'JetBrains Mono',monospace">省 45min/次</span>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:#555">把会议录音或文字记录整理成"决策事项 + 待办清单 + 负责人"的结构化输出。</p>
+        </div>
+      </div>
+      <div class="fade-in" style="margin-top:16px;padding:16px;background:#ffffff;border:1px solid #e4e4e2;border-left:3px solid #002FA7">
+        <p style="font-size:11px;line-height:1.7;color:#555"><strong style="color:#0a0a0a">怎么造一个属于自己的 Skill？</strong> 把你重复做的事情用文字写下来——"每次我都先做 A，再做 B，然后输出 C"——这段话本身就是一个 Skill 的雏形。告诉 MyFlicker "帮我把这个流程做成 Skill"，它会帮你打包好。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 需求发现 -->
+  <div style="background:#002FA7;border-top:1px solid #001d6e">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+          <div>
+            <div class="slabel"><div class="slabel-bar" style="background:rgba(255,255,255,0.5)"></div><span class="slabel-text slabel-text--white">从生活里找那个小问题</span></div>
+            <h3 style="font-weight:200;font-size:clamp(1.8rem,4vw,3.5rem);line-height:0.95;letter-spacing:-0.02em;color:#fff">不是所有起点<br>都叫"我要做一个产品"</h3>
+          </div>
+          <p style="font-size:13px;color:rgba(255,255,255,0.55);max-width:280px;line-height:1.7">最好的起点往往是一个你已经烦了很久的小麻烦。用下面 4 个方法找到它。</p>
+        </div>
+      </div>
+      <div class="grid-2" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.15)">
+        <div class="fade-in" style="padding:24px;background:rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:start;gap:12px">
+            <span style="font-size:24px;font-weight:200;color:rgba(255,255,255,0.2);flex-shrink:0;line-height:1">01</span>
+            <div><p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">重复劳动法</p><p style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.6)">这周你重复做了什么超过 2 次？</p></div>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">任何你重复做了 2 次以上的事情，都值得问一下"AI 能帮我做吗"。整理数据、写周报、调整设计稿格式、回复相似问题……</p>
+          <p style="font-size:11px;color:rgba(255,255,255,0.45);font-family:'JetBrains Mono',monospace">→ 每周整理竞品截图并分类 = 一个可以自动化的任务</p>
+        </div>
+        <div class="fade-in" style="padding:24px;background:rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:start;gap:12px">
+            <span style="font-size:24px;font-weight:200;color:rgba(255,255,255,0.2);flex-shrink:0;line-height:1">02</span>
+            <div><p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">抱怨法</p><p style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.6)">你最近说过"这事真麻烦"？</p></div>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">把你最近抱怨过的工作痛点列出来。"每次写需求文档都要从头来""设计评审前要手动核对所有颜色值"——这些都是好的起点。</p>
+          <p style="font-size:11px;color:rgba(255,255,255,0.45);font-family:'JetBrains Mono',monospace">→ 评审前手动检查组件是否符合规范 = 可以做一个规范检查 Skill</p>
+        </div>
+        <div class="fade-in" style="padding:24px;background:rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:start;gap:12px">
+            <span style="font-size:24px;font-weight:200;color:rgba(255,255,255,0.2);flex-shrink:0;line-height:1">03</span>
+            <div><p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">转发法</p><p style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.6)">看到什么工具说"要是我有这个就好了"？</p></div>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">翻翻你收藏的工具链接、群里转发的效率神器、设计师分享的自动化脚本。你羡慕的那些功能，往往自己也可以用 AI 实现。</p>
+          <p style="font-size:11px;color:rgba(255,255,255,0.45);font-family:'JetBrains Mono',monospace">→ 看到别人有自动生成 Spec 的工具 = 用 MyFlicker 自己做一个</p>
+        </div>
+        <div class="fade-in" style="padding:24px;background:rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:start;gap:12px">
+            <span style="font-size:24px;font-weight:200;color:rgba(255,255,255,0.2);flex-shrink:0;line-height:1">04</span>
+            <div><p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">截图法</p><p style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.6)">手机相册里有哪些"记录用"的工作截图？</p></div>
+          </div>
+          <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">翻翻你的相册。拍下来备忘的表格、截图存档的操作步骤、记录"下次要用"的流程图……每一张都是一个潜在的自动化机会。</p>
+          <p style="font-size:11px;color:rgba(255,255,255,0.45);font-family:'JetBrains Mono',monospace">→ 反复截图记录的操作流程 = 这个流程可以写成 Skill</p>
+        </div>
+      </div>
+      <div class="fade-in" style="margin-top:16px;padding:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12)">
+        <p style="font-size:10px;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;margin-bottom:12px">把需求变成任务 — 一句话模版</p>
+        <p style="font-size:13px;color:#fff;line-height:1.8">"我经常需要做 <span style="background:rgba(255,255,255,0.15);padding:0 4px">[ 具体任务 ]</span>，每次大概花 <span style="background:rgba(255,255,255,0.15);padding:0 4px">[ 时间 ]</span>，希望能 <span style="background:rgba(255,255,255,0.15);padding:0 4px">[ 一句话描述目标 ]</span>。"</p>
+        <p style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:12px">填完这句话，直接发给 MyFlicker，它会帮你拆解任务、规划步骤、开始执行。</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════ SKILLS ════════════════ -->
+<section id="skills" style="background:#fafaf8;border-top:3px solid #002FA7">
+  <div class="container" style="padding-top:40px;padding-bottom:40px">
+    <div class="fade-in">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:32px">
+        <div>
+          <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">02 — SKILLS</span></div>
+          <h2 class="h-section">装上即用<br><span class="blue">Top 8 Design Skills</span></h2>
+        </div>
+        <p style="font-size:13px;color:#737373;max-width:320px;line-height:1.6">社区验证的最成熟设计 Skill，覆盖从灵感到交付的全链路。按需安装，一行命令搞定。</p>
+      </div>
+    </div>
+    <div class="grid-4" style="background:#d4d4d2;border:1px solid #d4d4d2;overflow:hidden">
+
+      <!-- Skill 1: Anthropic Frontend Design (accent) -->
+      <div class="fade-in" style="background:#002FA7;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--white-ghost">创意方向</span>
+            <span style="font-size:10px;color:rgba(255,255,255,0.5);font-family:'JetBrains Mono',monospace">★ 96k+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;line-height:1.3">Anthropic Frontend Design</h3>
+          <p style="font-size:11px;color:rgba(255,255,255,0.7);font-weight:500;margin-bottom:8px">解决"AI 生成界面都一样"的问题</p>
+          <p style="font-size:11px;line-height:1.7;color:rgba(255,255,255,0.65)">让 Claude 生成有设计感的前端界面，内置组件规范和视觉原则，避免千篇一律的 UI。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.1)">
+          <code style="font-size:10px;color:rgba(255,255,255,0.6);font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">/plugin marketplace add anthropics/skills</code>
+          <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid rgba(255,255,255,0.3);color:#fff;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='transparent'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 2 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--indigo">设计智能</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 43k+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">UI/UX Pro Max</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">从 Wireframe 到高保真一步到位</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">50+ UI 风格、97 种调色板、57 种字体搭配、99 条 UX 指南，给 AI 一个可搜索的设计数据库。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill</code>
+          <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 3 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--blue">创意方向</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 10k+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">Impeccable</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">17 个设计命令，极致细节把控</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">提供 /polish、/audit、/distill、/enhance、/refine 等 17 个专门命令，精确控制设计流程。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">npx skills add pbakaus/impeccable</code>
+          <a href="https://github.com/pbakaus/impeccable" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 4 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--blue">创意方向</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 3.4k+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">Taste Skill</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">让 AI 具备"高级感"审美判断</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">专注于让界面"看起来和感觉昂贵"——高级字体、宽阔留白、层叠卡片、弹簧动画。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">访问仓库获取安装说明</code>
+          <a href="https://github.com/Leonxlnx/taste-skill" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 5 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--indigo">设计智能</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 600+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">UI Design Brain</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">60+ 组件最佳实践，像资深设计师一样决策</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">用 component.gallery 精选知识库替代 AI 猜测，内含每个组件的最佳实践和反模式库。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">克隆仓库，将 md 文件放到 /skills 中</code>
+          <a href="https://github.com/carmahhawwari/ui-design-brain" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 6 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--dark">工程模式</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 164</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">Designer Skills</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">63 个 Skills + 27 个命令，全生命周期设计工具箱</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">覆盖用户研究、设计系统、UX 策略、交互设计、原型测试、设计运营、Figma 集成全流程。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">/plugin marketplace add Owl-Listener/designer-skills</code>
+          <a href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 7 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--green">质量合规</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 1k+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">UI Skills</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">15 个专项 Skill，模块化解决 UI 问题</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">包含无障碍审计、SEO 优化、动画性能、响应式布局、颜色对比度检查等 15 个独立模块，按需安装。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">npx skills add ibelick/ui-skills</code>
+          <a href="https://github.com/ibelick/ui-skills" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+      <!-- Skill 8 -->
+      <div class="fade-in" style="background:#fafaf8;display:flex;flex-direction:column;min-width:0;overflow:hidden">
+        <div style="padding:16px;flex:1">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span class="badge badge--dark">工程模式</span>
+            <span style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace">★ 23k+</span>
+          </div>
+          <h3 style="font-size:13px;font-weight:600;color:#0a0a0a;margin-bottom:4px;line-height:1.3">UX Researcher Designer</h3>
+          <p style="font-size:11px;color:#002FA7;font-weight:500;margin-bottom:8px">用户调研 + 设计改进一条龙</p>
+          <p style="font-size:11px;line-height:1.7;color:#555">涵盖用户研究方法论、可用性测试、用户旅程映射、信息架构规划、设计决策文档化。</p>
+        </div>
+        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4e4e2;background:#f5f5f3">
+          <code style="font-size:10px;color:#737373;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">npx skills add davila7/claude-code-templates</code>
+          <a href="https://github.com/davila7/claude-code-templates" target="_blank" rel="noopener" style="font-size:10px;flex-shrink:0;padding:4px 8px;border:1px solid #d4d4d2;color:#737373;transition:background 0.15s,color 0.15s" onmouseover="this.style.background='#002FA7';this.style.color='#fff';this.style.borderColor='transparent'" onmouseout="this.style.background='transparent';this.style.color='#737373';this.style.borderColor='#d4d4d2'">GitHub ↗</a>
+        </div>
+      </div>
+
+    </div>
+    <p class="fade-in" style="margin-top:16px;font-size:11px;color:#737373">来源：<a href="https://github.com/travisvn/awesome-claude-skills" target="_blank" rel="noopener" style="color:#002FA7">travisvn/awesome-claude-skills — A curated list of Claude Skills ↗</a></p>
+  </div>
+</section>
+
+<!-- ════════════════ INSPIRATION ════════════════ -->
+<section id="inspiration" style="background:#fafaf8;border-top:3px solid #002FA7">
+
+  <div style="background:#ffffff">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+          <div>
+            <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">03 — 灵感库</span></div>
+            <h2 class="h-section">设计师的<br><span class="blue">10 个真实场景</span></h2>
+          </div>
+          <p style="font-size:13px;color:#737373;max-width:300px;line-height:1.7">不是玩具 Demo，这些都是真实工作中可以直接上手的任务，每个都能在 30 分钟内出第一版。</p>
+        </div>
+      </div>
+      <div style="border:1px solid #e4e4e2;overflow:hidden" class="fade-in">
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;background:#002FA7;padding:10px 16px">
+          <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace">场景</span>
+          <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace">一句话说清楚</span>
+          <span style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace">难度</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#fafaf8">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">竞品设计截图整理</span>
+          <span style="font-size:12px;color:#555">上传 20 张截图，自动按功能模块分类、提取差异点，输出对比表</span>
+          <span style="font-size:11px;padding:2px 8px;background:#e8f0fe;color:#002FA7;font-weight:500;align-self:start;display:inline-block">入门</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#ffffff">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">用户访谈摘要</span>
+          <span style="font-size:12px;color:#555">上传访谈录音文字稿，提炼高频问题、情绪关键词、改进机会点</span>
+          <span style="font-size:11px;padding:2px 8px;background:#e8f0fe;color:#002FA7;font-weight:500;align-self:start;display:inline-block">入门</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#fafaf8">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">可交互数据看板</span>
+          <span style="font-size:12px;color:#555">上传 Excel 数据，生成带筛选器的 HTML 可视化看板，直接发链接</span>
+          <span style="font-size:11px;padding:2px 8px;background:#fff3e0;color:#e65100;font-weight:500;align-self:start;display:inline-block">进阶</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#ffffff">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">设计评审文档</span>
+          <span style="font-size:12px;color:#555">描述设计思路，输出"问题→洞察→方案→预期效果"结构化文档</span>
+          <span style="font-size:11px;padding:2px 8px;background:#e8f0fe;color:#002FA7;font-weight:500;align-self:start;display:inline-block">入门</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#fafaf8">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">组件规范文档</span>
+          <span style="font-size:12px;color:#555">截图上传组件，输出 Markdown 格式的尺寸/颜色/状态完整说明</span>
+          <span style="font-size:11px;padding:2px 8px;background:#fff3e0;color:#e65100;font-weight:500;align-self:start;display:inline-block">进阶</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#ffffff">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">个人作品集网站</span>
+          <span style="font-size:12px;color:#555">描述自己的风格和案例，生成可直接上线的静态个人主页</span>
+          <span style="font-size:11px;padding:2px 8px;background:#fce4ec;color:#c62828;font-weight:500;align-self:start;display:inline-block">挑战</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#fafaf8">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">设计周报自动生成</span>
+          <span style="font-size:12px;color:#555">把 Jira 本周任务列表发给 AI，自动整理成格式化周报，发飞书</span>
+          <span style="font-size:11px;padding:2px 8px;background:#e8f0fe;color:#002FA7;font-weight:500;align-self:start;display:inline-block">入门</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#ffffff">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">A/B 测试方案</span>
+          <span style="font-size:12px;color:#555">输入功能描述，输出 A/B 方向建议 + 埋点指标 + 胜出判断标准</span>
+          <span style="font-size:11px;padding:2px 8px;background:#fff3e0;color:#e65100;font-weight:500;align-self:start;display:inline-block">进阶</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#fafaf8">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">交互说明插件</span>
+          <span style="font-size:12px;color:#555">根据 Figma 组件列表，生成对应的交互状态描述文本，批量填充</span>
+          <span style="font-size:11px;padding:2px 8px;background:#fce4ec;color:#c62828;font-weight:500;align-self:start;display:inline-block">挑战</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 3fr 1fr;padding:12px 16px;border-top:1px solid #e4e4e2;background:#ffffff">
+          <span style="font-size:12px;font-weight:500;color:#0a0a0a">用户体验地图</span>
+          <span style="font-size:12px;color:#555">输入产品核心流程，生成 HTML 版用户旅程图，标注情绪曲线</span>
+          <span style="font-size:11px;padding:2px 8px;background:#fff3e0;color:#e65100;font-weight:500;align-self:start;display:inline-block">进阶</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt 模版 -->
+  <div style="background:#002FA7;border-top:1px solid #001d6e">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div class="slabel"><div class="slabel-bar" style="background:rgba(255,255,255,0.5)"></div><span class="slabel-text slabel-text--white">可以直接复制的 Prompt 模版</span></div>
+        <h3 style="font-weight:200;font-size:clamp(1.8rem,4vw,3rem);line-height:0.95;letter-spacing:-0.02em;color:#fff;margin-bottom:8px">6 个开箱即用模版</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:24px">点击右下角按钮复制，粘贴到 MyFlicker 里直接用</p>
+      </div>
+      <div class="grid-2" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.15)">
+
+        <div class="fade-in" style="padding:20px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em">竞品分析</span>
+          <p style="font-size:12px;line-height:1.75;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;flex:1;white-space:pre-line">我上传了 [产品名称] 的 [N] 张产品截图，请帮我：
+1. 按功能模块分类（导航/首页/列表/详情/设置等）
+2. 提取每个模块的设计特点和差异化亮点
+3. 输出一份 Markdown 格式的竞品设计分析表格
+重点关注：[具体关注点，如信息架构/视觉风格/交互方式]</p>
+          <button onclick="copyPrompt(this)" data-prompt="我上传了 [产品名称] 的 [N] 张产品截图，请帮我：&#10;1. 按功能模块分类（导航/首页/列表/详情/设置等）&#10;2. 提取每个模块的设计特点和差异化亮点&#10;3. 输出一份 Markdown 格式的竞品设计分析表格&#10;重点关注：[具体关注点，如信息架构/视觉风格/交互方式]" class="copy-btn">复制 Prompt</button>
+        </div>
+
+        <div class="fade-in" style="padding:20px;background:rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em">用户研究整理</span>
+          <p style="font-size:12px;line-height:1.75;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;flex:1;white-space:pre-line">我上传了 [N] 份用户访谈记录，请帮我：
+1. 提炼每位用户的核心痛点（一句话）
+2. 统计高频问题（出现 2 次以上的）
+3. 按"功能/流程/情感/期望"四类归类
+4. 输出优先级排序建议（按频率×痛苦程度）
+目标用户画像：[简单描述目标用户]</p>
+          <button onclick="copyPrompt(this)" data-prompt="我上传了 [N] 份用户访谈记录，请帮我：&#10;1. 提炼每位用户的核心痛点（一句话）&#10;2. 统计高频问题（出现 2 次以上的）&#10;3. 按"功能/流程/情感/期望"四类归类&#10;4. 输出优先级排序建议（按频率×痛苦程度）&#10;目标用户画像：[简单描述目标用户]" class="copy-btn">复制 Prompt</button>
+        </div>
+
+        <div class="fade-in" style="padding:20px;background:rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em">数据看板</span>
+          <p style="font-size:12px;line-height:1.75;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;flex:1;white-space:pre-line">我上传了一份 Excel 数据文件，请帮我生成 HTML 数据看板：
+- 包含：[指标1] / [指标2] / [指标3] 的可视化图表
+- 支持按 [维度，如：时间/地区/产品线] 筛选
+- 风格：简洁商务风，主色调 #002FA7
+- 输出一个可以直接用浏览器打开的 HTML 文件</p>
+          <button onclick="copyPrompt(this)" data-prompt="我上传了一份 Excel 数据文件，请帮我生成 HTML 数据看板：&#10;- 包含：[指标1] / [指标2] / [指标3] 的可视化图表&#10;- 支持按 [维度，如：时间/地区/产品线] 筛选&#10;- 风格：简洁商务风，主色调 #002FA7&#10;- 输出一个可以直接用浏览器打开的 HTML 文件" class="copy-btn">复制 Prompt</button>
+        </div>
+
+        <div class="fade-in" style="padding:20px;background:rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em">设计方案说明</span>
+          <p style="font-size:12px;line-height:1.75;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;flex:1;white-space:pre-line">我正在设计 [功能名称]，请帮我写一份设计方案说明：
+背景：[2-3 句话描述当前问题]
+目标用户：[用户类型]
+我的设计思路：[简述方案]
+请输出结构：问题定义→用户洞察→设计决策→方案说明→预期效果
+语气：专业但不晦涩，适合和研发同步</p>
+          <button onclick="copyPrompt(this)" data-prompt="我正在设计 [功能名称]，请帮我写一份设计方案说明：&#10;背景：[2-3 句话描述当前问题]&#10;目标用户：[用户类型]&#10;我的设计思路：[简述方案]&#10;请输出结构：问题定义→用户洞察→设计决策→方案说明→预期效果&#10;语气：专业但不晦涩，适合和研发同步" class="copy-btn">复制 Prompt</button>
+        </div>
+
+        <div class="fade-in" style="padding:20px;background:rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em">个人主页</span>
+          <p style="font-size:12px;line-height:1.75;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;flex:1;white-space:pre-line">请帮我做一个设计师个人主页（单 HTML 文件）：
+姓名：[你的名字]
+方向：[UI设计/产品设计/品牌设计等]
+代表案例：[案例1] / [案例2] / [案例3]
+联系方式：[邮箱/链接]
+风格偏好：[简约/极简/杂志感/工程风等]
+可以不引用图片，用文字和色块做视觉占位</p>
+          <button onclick="copyPrompt(this)" data-prompt="请帮我做一个设计师个人主页（单 HTML 文件）：&#10;姓名：[你的名字]&#10;方向：[UI设计/产品设计/品牌设计等]&#10;代表案例：[案例1] / [案例2] / [案例3]&#10;联系方式：[邮箱/链接]&#10;风格偏好：[简约/极简/杂志感/工程风等]&#10;可以不引用图片，用文字和色块做视觉占位" class="copy-btn">复制 Prompt</button>
+        </div>
+
+        <div class="fade-in" style="padding:20px;background:rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em">用户旅程地图</span>
+          <p style="font-size:12px;line-height:1.75;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;flex:1;white-space:pre-line">请帮我生成一张 HTML 版用户旅程地图：
+产品/场景：[描述产品和核心场景]
+核心用户：[用户画像]
+主流程步骤：[步骤1]→[步骤2]→[步骤3]→[步骤4]
+要求：
+- 每步骤包含：用户行为/情绪评分/痛点/机会点
+- 用颜色区分情绪高低（高=绿色，低=红色）
+- 输出可以用浏览器打开的 HTML 文件</p>
+          <button onclick="copyPrompt(this)" data-prompt="请帮我生成一张 HTML 版用户旅程地图：&#10;产品/场景：[描述产品和核心场景]&#10;核心用户：[用户画像]&#10;主流程步骤：[步骤1]→[步骤2]→[步骤3]→[步骤4]&#10;要求：&#10;- 每步骤包含：用户行为/情绪评分/痛点/机会点&#10;- 用颜色区分情绪高低（高=绿色，低=红色）&#10;- 输出可以用浏览器打开的 HTML 文件" class="copy-btn">复制 Prompt</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ PRACTICE ════════════════ -->
+<section id="practice" style="background:#fafaf8;border-top:3px solid #002FA7">
+  <div style="background:#ffffff">
+    <div class="container" style="padding-top:40px;padding-bottom:40px">
+      <div class="fade-in">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+          <div>
+            <div class="slabel"><div class="slabel-bar"></div><span class="slabel-text">04 — 课后练习</span></div>
+            <h2 class="h-section">3 道题，<br><span class="blue">今天就能做完</span></h2>
+          </div>
+          <p style="font-size:13px;color:#737373;max-width:280px;line-height:1.7">每道题预计 15–30 分钟，不需要提前准备，打开 MyFlicker 就能开始。</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1px;background:#d4d4d2;border:1px solid #d4d4d2">
+        <div class="fade-in" style="background:#fafaf8;padding:24px">
+          <div style="display:flex;align-items:start;gap:16px">
+            <span style="font-size:32px;font-weight:200;color:#d4d4d2;flex-shrink:0;line-height:1;font-family:'JetBrains Mono',monospace">01</span>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <h3 style="font-size:15px;font-weight:600;color:#0a0a0a">竞品截图整理：做设计师都在烦的那件事</h3>
+                <span style="font-size:10px;padding:2px 8px;background:#002FA7;color:#fff;font-weight:500">15 min</span>
+                <span style="font-size:10px;padding:2px 8px;background:#e8f0fe;color:#002FA7;font-weight:500">入门</span>
+              </div>
+              <p style="font-size:13px;line-height:1.7;color:#555;margin-bottom:16px">找手机里或飞书里 10 张以上的竞品/灵感截图，上传给 MyFlicker，让它帮你按功能分类，输出一份可以直接发给团队的整理报告。</p>
+              <div style="background:#f5f5f3;border-left:2px solid #002FA7;padding:12px 16px">
+                <p style="font-size:11px;font-weight:600;color:#0a0a0a;margin-bottom:4px">参考 Prompt</p>
+                <p style="font-size:11px;line-height:1.7;color:#555;font-family:'JetBrains Mono',monospace">我上传了这批竞品截图，帮我：① 判断每张属于哪个功能模块；② 找出设计上的共性和差异；③ 输出一份可以直接贴到飞书文档的分析总结，用表格格式。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fade-in" style="background:#fafaf8;padding:24px">
+          <div style="display:flex;align-items:start;gap:16px">
+            <span style="font-size:32px;font-weight:200;color:#d4d4d2;flex-shrink:0;line-height:1;font-family:'JetBrains Mono',monospace">02</span>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <h3 style="font-size:15px;font-weight:600;color:#0a0a0a">做一个属于你的数据看板</h3>
+                <span style="font-size:10px;padding:2px 8px;background:#002FA7;color:#fff;font-weight:500">30 min</span>
+                <span style="font-size:10px;padding:2px 8px;background:#fff3e0;color:#e65100;font-weight:500">进阶</span>
+              </div>
+              <p style="font-size:13px;line-height:1.7;color:#555;margin-bottom:16px">找一份你手头有的 Excel 表格（哪怕是个人记账表、用户反馈统计、活动数据都行），让 MyFlicker 帮你做成一个可以直接在浏览器打开的 HTML 看板。</p>
+              <div style="background:#f5f5f3;border-left:2px solid #002FA7;padding:12px 16px">
+                <p style="font-size:11px;font-weight:600;color:#0a0a0a;margin-bottom:4px">参考 Prompt</p>
+                <p style="font-size:11px;line-height:1.7;color:#555;font-family:'JetBrains Mono',monospace">我上传了这个 Excel 文件，里面是 [数据描述]。帮我生成一个 HTML 数据看板，包含：核心数字卡片、趋势折线图、分类柱状图。风格要简洁，主色调用 #002FA7。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fade-in" style="background:#fafaf8;padding:24px">
+          <div style="display:flex;align-items:start;gap:16px">
+            <span style="font-size:32px;font-weight:200;color:#d4d4d2;flex-shrink:0;line-height:1;font-family:'JetBrains Mono',monospace">03</span>
+            <div style="flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <h3 style="font-size:15px;font-weight:600;color:#0a0a0a">做自己的个人主页</h3>
+                <span style="font-size:10px;padding:2px 8px;background:#002FA7;color:#fff;font-weight:500">30 min</span>
+                <span style="font-size:10px;padding:2px 8px;background:#fce4ec;color:#c62828;font-weight:500">挑战</span>
+              </div>
+              <p style="font-size:13px;line-height:1.7;color:#555;margin-bottom:16px">用 MyFlicker 做一个属于你的个人主页——不需要图片，用颜色和文字就够了。打开浏览器能看到，能发给别人，就算成功。</p>
+              <div style="background:#f5f5f3;border-left:2px solid #002FA7;padding:12px 16px">
+                <p style="font-size:11px;font-weight:600;color:#0a0a0a;margin-bottom:4px">参考 Prompt</p>
+                <p style="font-size:11px;line-height:1.7;color:#555;font-family:'JetBrains Mono',monospace">帮我做一个设计师个人主页（单 HTML 文件）。我叫 [名字]，是做 [方向] 的设计师。我的代表案例：[案例1] / [案例2]。风格偏 [极简/工程风/杂志感]，主色用蓝色，不需要图片。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ RESOURCES ════════════════ -->
+<section id="resources" style="background:#002FA7;border-top:3px solid #001d6e">
+  <div class="container" style="padding-top:40px;padding-bottom:40px">
+    <div class="fade-in">
+      <div class="slabel"><div class="slabel-bar" style="background:rgba(255,255,255,0.5)"></div><span class="slabel-text slabel-text--white">05 — 延伸资料</span></div>
+      <h2 style="font-weight:200;font-size:clamp(1.8rem,4vw,3rem);line-height:0.95;letter-spacing:-0.02em;color:#fff;margin-bottom:24px">想继续深入，<br>从这里开始</h2>
+    </div>
+    <div class="grid-2" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.15)">
+      <div class="fade-in" style="padding:24px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:16px">
+        <div>
+          <p style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);letter-spacing:0.1em;font-family:'JetBrains Mono',monospace;margin-bottom:4px">官方文档</p>
+          <h3 style="font-size:15px;font-weight:500;color:#fff;margin-bottom:4px">Anthropic Docs</h3>
+          <p style="font-size:12px;color:rgba(255,255,255,0.55)">Claude 官方文档，理解 Prompt 工程、API 用法，技术类最权威的参考</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a href="https://docs.anthropic.com" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:12px;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <span>Anthropic 官方文档</span><span style="font-size:10px;color:rgba(255,255,255,0.4)">docs.anthropic.com ↗</span>
+          </a>
+          <a href="https://ricoui.com" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:12px;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <span>社区 Skill 聚合站</span><span style="font-size:10px;color:rgba(255,255,255,0.4)">ricoui.com ↗</span>
+          </a>
+          <a href="https://github.com/travisvn/awesome-claude-skills" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:12px;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <span>Awesome Claude Skills</span><span style="font-size:10px;color:rgba(255,255,255,0.4)">github.com ↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="fade-in" style="padding:24px;background:rgba(255,255,255,0.04);display:flex;flex-direction:column;gap:16px">
+        <div>
+          <p style="font-size:10px;font-weight:500;color:rgba(255,255,255,0.4);letter-spacing:0.1em;font-family:'JetBrains Mono',monospace;margin-bottom:4px">快手内网</p>
+          <h3 style="font-size:15px;font-weight:500;color:#fff;margin-bottom:4px">MyFlicker 资源</h3>
+          <p style="font-size:12px;color:rgba(255,255,255,0.55)">快手内网直通路径，登录即可访问，无需翻墙</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a href="https://myflicker.corp.kuaishou.com" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:12px;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <span>MyFlicker Web 端</span><span style="font-size:10px;color:rgba(255,255,255,0.4)">内网直通 ↗</span>
+          </a>
+          <a href="https://docs.corp.kuaishou.com/k/home/VLGD2wXdXZl0/fcABApJREAxvnbolIwvUkGZot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:12px;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <span>基础功能教程</span><span style="font-size:10px;color:rgba(255,255,255,0.4)">内网文档 ↗</span>
+          </a>
+          <a href="https://docs.corp.kuaishou.com/k/home/VSmOTFibevCA/fcAAfHM9fAO-ly2xXEoIm72Mb" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:12px;transition:background 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <span>IDE 客户端下载</span><span style="font-size:10px;color:rgba(255,255,255,0.4)">内网文档 ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CTA ════════════════ -->
+<section style="background:#0a0a0a;border-top:3px solid #002FA7">
+  <div class="container" style="padding-top:64px;padding-bottom:64px;text-align:center">
+    <div class="fade-in">
+      <p style="font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:0.12em;color:rgba(255,255,255,0.3);margin-bottom:16px">— 从今天开始 —</p>
+      <h2 style="font-weight:200;font-size:clamp(2.5rem,6vw,5rem);line-height:0.92;letter-spacing:-0.03em;color:#fff;margin-bottom:16px">别等准备好了<br>再开始</h2>
+      <p style="font-size:15px;color:rgba(255,255,255,0.45);max-width:480px;margin:0 auto 32px;line-height:1.7">你现在就可以打开 MyFlicker，把今天最烦的一件工作发给它。不用写完美的 Prompt，不用规划完整项目。先跑一版，再迭代。</p>
+      <a href="https://myflicker.corp.kuaishou.com" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:#002FA7;color:#fff;font-size:13px;font-weight:600;letter-spacing:0.04em;transition:background 0.15s" onmouseover="this.style.background='#0038c4'" onmouseout="this.style.background='#002FA7'">打开 MyFlicker，现在就试 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer style="background:#0a0a0a;border-top:1px solid rgba(255,255,255,0.06)">
+  <div class="container" style="padding-top:24px;padding-bottom:24px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:#002FA7;color:#fff;flex-shrink:0">VC</span>
+        <span style="font-size:12px;color:rgba(255,255,255,0.3)">设计通道 · Vibe Coding 起步包</span>
+      </div>
+      <p style="font-size:11px;color:rgba(255,255,255,0.2);font-family:'JetBrains Mono',monospace">Design Channel · 2026</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+function copyPrompt(btn) {
+  var text = btn.getAttribute('data-prompt').replace(/&#10;/g, '\n');
+  navigator.clipboard.writeText(text).then(function() {
+    btn.textContent = '已复制 ✓';
+    btn.classList.add('copied');
+    setTimeout(function() { btn.textContent = '复制 Prompt'; btn.classList.remove('copied'); }, 2000);
+  }).catch(function() {
+    btn.textContent = '请手动复制';
+    setTimeout(function() { btn.textContent = '复制 Prompt'; }, 2000);
+  });
+}
+window.addEventListener('load', function() {
+  document.querySelectorAll('.fade-in').forEach(function(el) { observer.observe(el); });
+});
+</script>
+
+
+<script>
+function smoothTo(e, id) {
+  if (e) e.preventDefault();
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+function toggleMobile() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+// Header scroll
+window.addEventListener('scroll', function() {
+  var h = document.getElementById('site-header');
+  if (window.scrollY > 60) h.classList.add('scrolled'); else h.classList.remove('scrolled');
+  // Active nav
+  var sections = ['myflicker','concepts','skills','inspiration','practice','resources'];
+  var active = '';
+  sections.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 100) active = id;
+  });
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').slice(1);
+    if (href === active) a.classList.add('active'); else a.classList.remove('active');
+  });
+}, {passive: true});
+// FadeIn observer
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+  });
+}, { threshold: 0.05 });
+function initFade() {
+  document.querySelectorAll('.fade-in').forEach(function(el) { observer.observe(el); });
+}
+document.addEventListener('DOMContentLoaded', initFade);
+</script>
+</body>
+</html>
